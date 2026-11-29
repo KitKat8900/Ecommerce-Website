@@ -1,8 +1,8 @@
 /* ---------- Tokens ---------- */
 :root {
-  --navy: #4290ef;
-  --navy-2: #4d8fec;
-  --accent: #ff1f1f;
+  --navy: #12263f;
+  --navy-2: #1d3557;
+  --accent: #ff5a1f;
   --accent-dark: #e04810;
   --price: #c8102e;
   --bg: #f1f2f4;
@@ -206,7 +206,7 @@ a:hover { text-decoration: underline; }
 .rating span { color: var(--muted); font-size: 0.8rem; }
 
 .price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.price strong { color: var(--price); font-size: 1.3rem; }
+.price strong { color: var(--text); font-size: 1.3rem; }
 .price del { color: var(--muted); font-size: 0.85rem; }
 .price em { font-style: normal; font-size: 0.8rem; font-weight: 700; color: var(--accent-dark); }
 
