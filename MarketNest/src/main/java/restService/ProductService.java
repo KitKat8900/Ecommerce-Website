@@ -1,7 +1,10 @@
+
 package restService;
 
 import java.util.List;
 
+import javax.annotation.PostConstruct;
+import javax.servlet.ServletContext;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -11,20 +14,28 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 import dao.ProductDaoImpl;
 import model.Product;
 
-
-
 @Path("/products")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ProductService {
 
-    private ProductDaoImpl productDAO = new ProductDaoImpl();
+    @Context
+    private ServletContext context;
+
+    private ProductDaoImpl productDAO;
+
+    // Initialize DAO after ServletContext is injected
+    @PostConstruct
+    public void init() {
+        productDAO = new ProductDaoImpl(context);
+    }
 
     // Get all products
     @GET

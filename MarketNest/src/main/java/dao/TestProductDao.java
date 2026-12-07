@@ -1,15 +1,41 @@
+
 package dao;
 
-//temporary class to test if the implementation is working 
+// Temporary class to test if the implementation is working
 
+import java.lang.reflect.Proxy;
+import java.nio.file.Paths;
 import java.util.List;
+
+import javax.servlet.ServletContext;
+
 import model.Product;
 
 public class TestProductDao {
 
     public static void main(String[] args) {
 
-        ProductDaoImpl dao = new ProductDaoImpl();
+        // Get the database file path
+        String dbPath = Paths.get(
+                "src/main/webapp/marketnest.db"
+        ).toAbsolutePath().toString();
+
+        // Create a mock ServletContext
+        ServletContext context = (ServletContext) Proxy.newProxyInstance(
+                ServletContext.class.getClassLoader(),
+                new Class<?>[] { ServletContext.class },
+                (proxy, method, methodArgs) -> {
+
+                    if ("getRealPath".equals(method.getName())) {
+                        return dbPath;
+                    }
+
+                    return null;
+                }
+        );
+
+        // Initialize DAO with ServletContext
+        ProductDaoImpl dao = new ProductDaoImpl(context);
 
         // 1. Retrieve all products
         System.out.println("----- ALL PRODUCTS -----");

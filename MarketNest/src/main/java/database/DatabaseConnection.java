@@ -1,34 +1,40 @@
+
 package database;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import javax.servlet.ServletContext;
 
 public class DatabaseConnection {
-    private static final String URL = "jdbc:mysql://localhost:3306/marketnest";
-    private static final String USER = "root";
-    private static final String PASSWORD = "";
 
-    public static Connection getConnection() {
+    public static Connection getConnection(ServletContext context)
+            throws SQLException {
 
-    	Connection connection = null;
+        String dbLocation = context.getRealPath("/marketnest.db");
+
+        if (dbLocation == null) {
+            throw new SQLException("Could not resolve database path.");
+        }
+
+        Path dbPath = Paths.get(dbLocation);
+
+        if (!Files.isRegularFile(dbPath)) {
+            throw new SQLException("Database file not found: " + dbPath);
+        }
+
+        System.out.println("Connecting to database: " + dbPath);
 
         try {
-        	Class.forName("com.mysql.cj.jdbc.Driver");
+            Class.forName("org.sqlite.JDBC");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("SQLite JDBC driver not found.", e);
+        }
 
-            connection = DriverManager.getConnection( URL, USER, PASSWORD);
-
-            System.out.println("Database connected successfully!");
-
-       } catch (ClassNotFoundException e) {
-            System.out.println("MySQL JDBC Driver not found!");
-            e.printStackTrace();
-
-       } catch (SQLException e) {
-            System.out.println("Database connection failed!");
-            e.printStackTrace();
-       }
-
-        	return connection;
-       }
+        return DriverManager.getConnection("jdbc:sqlite:" + dbPath);
+    }
 }
