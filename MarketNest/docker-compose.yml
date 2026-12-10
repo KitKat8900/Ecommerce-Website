@@ -1,0 +1,16 @@
+services:
+  marketnest:
+    build: .
+    image: marketnest:latest
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@marketnest.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - marketnest-data:/data
+    restart: unless-stopped
+
+volumes:
+  marketnest-data:

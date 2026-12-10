@@ -11,6 +11,10 @@ FROM tomcat:9.0-jdk17
 RUN rm -rf /usr/local/tomcat/webapps/*
 COPY --from=build /app/target/*.war /usr/local/tomcat/webapps/ROOT.war
 
+# database lives on a volume so data survives rebuilds, seeded from the war on first start
+ENV MARKETNEST_DB=/data/marketnest.db
+RUN mkdir -p /data
+VOLUME /data
 
 EXPOSE 8080
 CMD ["catalina.sh", "run"]

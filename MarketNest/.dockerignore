@@ -1,0 +1,7 @@
+target/
+build/
+tests/
+.settings/
+.classpath
+.project
+*.md
