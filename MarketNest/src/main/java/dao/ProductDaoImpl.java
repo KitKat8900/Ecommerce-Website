@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -198,7 +199,8 @@ public class ProductDaoImpl implements ProductDao {
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnection.getConnection(context);
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(
+                     sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, product.getName());
             ps.setString(2, product.getDescription());
@@ -209,7 +211,18 @@ public class ProductDaoImpl implements ProductDao {
             ps.setInt(7, product.getQuantity());
             ps.setString(8, product.getImageUrl());
 
-            return ps.executeUpdate() > 0;
+            if (ps.executeUpdate() == 0) {
+                return false;
+            }
+
+            // hand the new id back to the caller
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    product.setProductId(keys.getInt(1));
+                }
+            }
+
+            return true;
 
         } catch (SQLException e) {
             e.printStackTrace();

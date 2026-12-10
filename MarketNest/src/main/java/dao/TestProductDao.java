@@ -17,7 +17,7 @@ public class TestProductDao {
 
         // Get the database file path
         String dbPath = Paths.get(
-                "src/main/webapp/marketnest.db"
+                "src/main/webapp/WEB-INF/marketnest.db"
         ).toAbsolutePath().toString();
 
         // Create a mock ServletContext

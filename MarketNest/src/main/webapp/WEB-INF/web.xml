@@ -8,6 +8,9 @@
 <welcome-file>default.htm</welcome-file>
 <welcome-file>default.jsp</welcome-file>
 </welcome-file-list>
+<listener>
+<listener-class>database.SchemaInitializer</listener-class>
+</listener>
 <servlet>
 <servlet-name>JerseyNew</servlet-name>
 <servlet-class>org.glassfish.jersey.servlet.ServletContainer</servlet-class>
