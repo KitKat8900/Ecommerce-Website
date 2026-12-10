@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MarketNest – Shop everything</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-row container">
+      <a href="index.html" class="logo">Market<span>Nest</span></a>
+
+      <form class="search" id="search-form" action="#" role="search">
+        <select id="search-category" aria-label="Category">
+          <option>All</option>
+          <option>Electronics</option>
+          <option>Fashion</option>
+          <option>Sports</option>
+        </select>
+        <input id="search-input" type="search" placeholder="Search for products, brands and more" aria-label="Search">
+        <button type="submit">Search</button>
+      </form>
+
+      <nav class="header-links" aria-label="Account">
+        <a href="login.html" id="account-link"><small id="account-greeting">Hello, sign in</small><strong>Account</strong></a>
+        <a href="orders.html"><small>Your</small><strong>Orders</strong></a>
+        <a href="admin.html"><small>Store</small><strong>Admin</strong></a>
+        <a href="cart.html" class="cart"><span class="cart-count">0</span><strong>Cart</strong></a>
+      </nav>
+    </div>
+
+    <nav class="category-bar" aria-label="Browse">
+      <div class="container">
+        <select id="browse-by" class="browse-select" aria-label="Browse by">
+          <option value="category">Brand/Model</option>
+          <option value="brand">Brand</option>
+          <option value="model">Model</option>
+        </select>
+        <span id="browse-links" class="browse-links"></span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-banner">
+        <h1>Season sale: up to 60% off</h1>
+        <p>Free shipping on orders over $35.</p>
+        <a href="#" class="btn">Shop the sale</a>
+      </div>
+      <aside class="hero-side">
+        <div class="panel">
+          <h2 id="account-panel-heading">Sign in for the best experience</h2>
+          <a href="login.html" id="account-panel-primary" class="btn btn-block">Sign in</a>
+          <a href="register.html" id="account-panel-secondary" class="link">Create an account</a>
+        </div>
+        <div class="panel panel-alt">
+          <h2>New user bonus</h2>
+          <p>$10 off your first order.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- CATEGORY TILES -->
+    <section class="section">
+      <h2 class="section-title">Shop by category</h2>
+      <div class="tiles">
+        <a href="#" class="tile" data-category="All"><span>🏠</span>Home</a>
+        <a href="#" class="tile" data-category="Electronics"><span>📱</span>Electronics</a>
+        <a href="#" class="tile" data-category="Fashion"><span>👗</span>Fashion</a>
+        <a href="#" class="tile" data-category="Sports"><span>⚽</span>Sports</a>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="section">
+      <h2 class="section-title" id="products-title">Deals for you</h2>
+      <select id="sort-select" aria-label="Sort">
+        <option value="">Sort by...</option>
+        <option value="price_asc">Price: low to high</option>
+        <option value="price_desc">Price: high to low</option>
+        <option value="name_asc">Name: A to Z</option>
+        <option value="name_desc">Name: Z to A</option>
+      </select>
+      <p id="cart-status" role="status" aria-live="polite"></p>
+      <div class="products" id="products"></div>
+    </section>
+
+  </main>
+
+  <script src="account-api.js"></script>
+  <script src="app.js"></script>
+  <script src="account-home.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.billing-layout { max-width: 680px; width: calc(100% - 32px); }
+.billing-layout fieldset { min-width: 0; border: 1px solid var(--line, #dcdfe4); border-radius: 6px; padding: 16px; margin-top: 12px; }
+.billing-layout legend { font-weight: 700; padding: 0 8px; }
+.billing-layout select { width: 100%; padding: 11px; font: inherit; border: 1px solid #9ca3af; border-radius: 6px; background: white; }
+.billing-layout fieldset p { font-size: .9rem; color: var(--muted, #5d6877); }
