@@ -96,6 +96,8 @@ public class AdminService {
         }
         request.getSession(true);
         request.changeSessionId();
+        request.getSession().removeAttribute(AuthService.SESSION_CUSTOMER_ID);
+        request.getSession().removeAttribute(model.Cart.SESSION_KEY);
         request.getSession().setAttribute(AdminAuthFilter.SESSION_ADMIN_ID, user.getUserId());
         return Response.ok(user).build();
     }

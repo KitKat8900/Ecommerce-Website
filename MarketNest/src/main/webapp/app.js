@@ -1,151 +1,92 @@
-const API = "rest/products";
-const CATEGORIES = ["Electronics", "Fashion", "Sports"];   // links shown in the top bar by default
-
-let allProducts = [];
-let cart = JSON.parse(localStorage.getItem("cart") || "[]");   // temporary, until the server-side cart exists
-let browse = { field: null, value: null };                     // brand/model chosen in the top bar
-
-const box = document.getElementById("products");
-const title = document.getElementById("products-title");
-const cartCount = document.querySelector(".cart-count");
-const barLinks = document.getElementById("browse-links");
-const browseBy = document.getElementById("browse-by");
-
-const getId    = p => p.productId;
-const getName  = p => p.name;
-const getPrice = p => Number(p.price);
-const getCat   = p => p.category;
-const getBrand = p => p.brand;
-const getImg   = p => p.imageUrl;
-const getQty   = p => Number(p.quantity);
-
-function esc(t) {
-  const d = document.createElement("div");
-  d.textContent = t;
-  return d.innerHTML;
-}
-
-function render(items, heading) {
-  title.textContent = heading;
-  if (items.length === 0) {
-    box.innerHTML = '<p class="empty">No products found.</p>';
-    return;
-  }
-  box.innerHTML = items.map(p => {
-    const qty = getQty(p);
-    const stock = qty <= 0 ? "Out of stock" : qty <= 5 ? "Almost gone: " + qty + " left" : "";
-    const img = getImg(p);
-    return `
-      <article class="product">
-        <a href="#" class="thumb">
-          ${img ? `<img src="${esc(img)}" alt="${esc(getName(p))}" onerror="this.replaceWith('🛍️')">` : "🛍️"}
-        </a>
-        <h3><a href="#">${esc(getName(p))}</a></h3>
-        <div class="price"><strong>$${getPrice(p).toFixed(2)}</strong></div>
-        ${stock ? `<small class="stock">${stock}</small>` : ""}
-        <button class="add" data-id="${getId(p)}" ${qty <= 0 ? "disabled" : ""}>Add to cart</button>
-      </article>`;
-  }).join("");
-}
-
-function applyFilters() {
-  const cat  = document.getElementById("search-category").value;
-  const text = document.getElementById("search-input").value.trim().toLowerCase();
-  const sort = document.getElementById("sort-select").value;
-
-  let list = allProducts.filter(p =>
-    (cat === "All" || getCat(p) === cat) &&
-    (!browse.field || p[browse.field] === browse.value) &&
-    (!text || [getName(p), getBrand(p), getCat(p), p.model, p.description]
-      .join(" ").toLowerCase().includes(text)));
-
-  if (sort === "price_asc")  list.sort((a, b) => getPrice(a) - getPrice(b));
-  if (sort === "price_desc") list.sort((a, b) => getPrice(b) - getPrice(a));
-  if (sort === "name_asc")   list.sort((a, b) => String(getName(a)).localeCompare(getName(b)));
-  if (sort === "name_desc")  list.sort((a, b) => String(getName(b)).localeCompare(getName(a)));
-
-  let heading;
-  if (browse.field)      heading = browse.value;
-  else if (cat !== "All") heading = cat;
-  else                   heading = text ? `Results for "${text}"` : "Deals for you";
-
-  render(list, heading);
-}
-
-// ---- top bar: categories, brands or models ----
-function addLink(label, data) {
-  const a = document.createElement("a");
-  a.href = "#";
-  a.textContent = label;
-  Object.assign(a.dataset, data);
-  barLinks.appendChild(a);
-}
-
-function buildBar(mode) {
-  barLinks.innerHTML = "";
-  if (mode === "brand" || mode === "model") {
-    addLink("All", { browse: mode, value: "" });
-    const values = [...new Set(allProducts.map(p => p[mode]).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b));
-    values.forEach(v => addLink(v, { browse: mode, value: v }));
-  } else {
-    addLink("All", { category: "All" });
-    CATEGORIES.forEach(c => addLink(c, { category: c }));
-  }
-}
-
-browseBy.addEventListener("change", () => {
-  browse = { field: null, value: null };
-  document.getElementById("search-category").value = "All";
-  buildBar(browseBy.value);
-  applyFilters();
-});
-
-function updateCartCount() {
-  cartCount.textContent = cart.length;
-  localStorage.setItem("cart", JSON.stringify(cart));
-}
-
-buildBar("category");
-
-fetch(API)
-  .then(res => res.json())
-  .then(data => {
-    allProducts = data;
-    buildBar(browseBy.value);     // brands and models are known now
-    applyFilters();
-    updateCartCount();
-  })
-  .catch(err => {
-    console.error("Could not load products:", err);
-    box.innerHTML = '<p class="empty">Could not load products.</p>';
-  });
-
-document.addEventListener("click", e => {
-  const link = e.target.closest("[data-category], [data-browse]");
-  if (link) {
-    e.preventDefault();
-    if (link.dataset.browse) {
-      browse = link.dataset.value
-        ? { field: link.dataset.browse, value: link.dataset.value }
-        : { field: null, value: null };
-      document.getElementById("search-category").value = "All";
-    } else {
-      browse = { field: null, value: null };
-      document.getElementById("search-category").value = link.dataset.category;
+/* Catalogue from Member 1, integrated with the server-side cart. ES5 syntax. */
+(function () {
+    var api = window.MarketNestAccount.request;
+    var products = [], browse = { field: null, value: null }, adding = false;
+    var box = document.getElementById('products');
+    var title = document.getElementById('products-title');
+    var count = document.querySelector('.cart-count');
+    var links = document.getElementById('browse-links');
+    var mode = document.getElementById('browse-by');
+    var category = document.getElementById('search-category');
+    var search = document.getElementById('search-input');
+    var sort = document.getElementById('sort-select');
+    var status = document.getElementById('cart-status');
+    function node(tag, text, cls) {
+        var el = document.createElement(tag);
+        if (text !== undefined) el.textContent = text;
+        if (cls) el.className = cls;
+        return el;
     }
-    applyFilters();
-  }
-
-  const add = e.target.closest(".add");
-  if (add) {
-    cart.push(add.dataset.id);
-    updateCartCount();
-  }
-});
-
-document.getElementById("search-form").addEventListener("submit", e => {
-  e.preventDefault();
-  applyFilters();
-});
-document.getElementById("sort-select").addEventListener("change", applyFilters);
+    function render(list, heading) {
+        title.textContent = heading; box.textContent = '';
+        if (!list.length) { box.appendChild(node('p', 'No products found.', 'empty')); return; }
+        list.forEach(function (p) {
+            var article = node('article', undefined, 'product');
+            var thumb = node('a', undefined, 'thumb'); thumb.href = '#';
+            if (p.imageUrl) {
+                var img = node('img'); img.src = p.imageUrl; img.alt = p.name;
+                img.onerror = function () { thumb.textContent = '🛍️'; };
+                thumb.appendChild(img);
+            } else { thumb.textContent = '🛍️'; }
+            article.appendChild(thumb);
+            var h = node('h3'); var link = node('a', p.name); link.href = '#'; h.appendChild(link); article.appendChild(h);
+            var price = node('div', undefined, 'price'); price.appendChild(node('strong', '$' + Number(p.price).toFixed(2))); article.appendChild(price);
+            article.appendChild(node('small', p.quantity <= 0 ? 'Out of stock' : (p.quantity <= 5 ? 'Almost gone: ' : 'In stock: ') + p.quantity, 'stock'));
+            var button = node('button', 'Add to cart', 'add'); button.type = 'button'; button.setAttribute('data-id', p.productId); button.disabled = p.quantity <= 0;
+            article.appendChild(button); box.appendChild(article);
+        });
+    }
+    function filter() {
+        var cat = category.value, q = search.value.trim().toLowerCase(), order = sort.value;
+        var list = products.filter(function (p) {
+            return (cat === 'All' || p.category === cat) && (!browse.field || p[browse.field] === browse.value) &&
+                (!q || [p.name,p.brand,p.category,p.model,p.description].join(' ').toLowerCase().indexOf(q) !== -1);
+        });
+        if (order === 'price_asc') list.sort(function (a,b) { return a.price-b.price; });
+        if (order === 'price_desc') list.sort(function (a,b) { return b.price-a.price; });
+        if (order === 'name_asc') list.sort(function (a,b) { return String(a.name).localeCompare(b.name); });
+        if (order === 'name_desc') list.sort(function (a,b) { return String(b.name).localeCompare(a.name); });
+        render(list, browse.field ? browse.value : cat !== 'All' ? cat : q ? 'Results for "' + q + '"' : 'Deals for you');
+    }
+    function addLink(label, field, value) {
+        var a = node('a', label); a.href = '#';
+        if (field === 'category') a.setAttribute('data-category', value);
+        else { a.setAttribute('data-browse', field); a.setAttribute('data-value', value); }
+        links.appendChild(a);
+    }
+    function buildBar() {
+        links.textContent = '';
+        var field = mode.value;
+        if (field === 'brand' || field === 'model') {
+            addLink('All', field, ''); var values = [];
+            products.forEach(function (p) { if (p[field] && values.indexOf(p[field]) === -1) values.push(p[field]); });
+            values.sort(function (a,b) { return a.localeCompare(b); });
+            values.forEach(function (v) { addLink(v, field, v); });
+        } else {
+            ['All','Electronics','Fashion','Sports'].forEach(function (v) { addLink(v, 'category', v); });
+        }
+    }
+    function setCount(cart) { count.textContent = cart.itemCount; }
+    function refreshCart() { api('cart').then(setCount).catch(function (e) { status.textContent = e.message; }); }
+    mode.addEventListener('change', function () { browse = {field:null,value:null}; category.value='All'; buildBar(); filter(); });
+    document.getElementById('search-form').addEventListener('submit', function (e) { e.preventDefault(); filter(); });
+    sort.addEventListener('change', filter);
+    document.addEventListener('click', function (e) {
+        var link = e.target.closest('[data-category], [data-browse]');
+        if (link) {
+            e.preventDefault();
+            var field = link.getAttribute('data-browse'), value = link.getAttribute('data-value');
+            browse = field && value ? {field:field,value:value} : {field:null,value:null};
+            category.value = field ? 'All' : link.getAttribute('data-category'); filter();
+        }
+        var add = e.target.closest('.add');
+        if (!add || adding || add.disabled) return;
+        adding = true; add.disabled = true;
+        api('cart/items','POST',{productId:Number(add.getAttribute('data-id')),quantity:1}).then(function (cart) {
+            setCount(cart); status.textContent = 'Added to cart.'; adding=false; add.disabled=false;
+        }).catch(function (err) { status.textContent=err.message; window.alert(err.message); adding=false; add.disabled=false; });
+    });
+    buildBar();
+    api('products').then(function (data) { products=data; buildBar(); filter(); }).catch(function () { box.textContent='Could not load products.'; });
+    window.addEventListener('pageshow', refreshCart);
+}());

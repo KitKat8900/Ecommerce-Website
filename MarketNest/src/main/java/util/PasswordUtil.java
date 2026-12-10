@@ -13,7 +13,7 @@ import javax.crypto.spec.PBEKeySpec;
 public final class PasswordUtil {
 
     private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
-    private static final int ITERATIONS = 65536;
+    private static final int ITERATIONS = 600000;
     private static final int KEY_BITS = 256;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -32,16 +32,20 @@ public final class PasswordUtil {
         if (password == null || stored == null) {
             return false;
         }
+        if (stored.startsWith("pbkdf2-sha256$")) {
+            stored = stored.substring("pbkdf2-sha256$".length()).replace('$', ':');
+        }
         String[] parts = stored.split(":");
         if (parts.length != 3) {
             return false;
         }
         try {
             int iterations = Integer.parseInt(parts[0]);
+            if (iterations < 65536 || iterations > 2000000) return false;
             Base64.Decoder dec = Base64.getDecoder();
             byte[] salt = dec.decode(parts[1]);
             byte[] expected = dec.decode(parts[2]);
-            return MessageDigest.isEqual(expected, derive(password, salt, iterations));
+            return salt.length == 16 && expected.length == 32 && MessageDigest.isEqual(expected, derive(password, salt, iterations));
         } catch (IllegalArgumentException e) {
             return false;
         }

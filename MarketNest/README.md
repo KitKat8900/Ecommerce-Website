@@ -3,6 +3,7 @@
 Online store for EECS 4413. Java (JAX-RS / Jersey) back end on Tomcat, SQLite database, plain HTML/JS front end.
 
 - Store: `/` (`index.html`)
+- Customer account: `/profile.html`; shopping cart: `/cart.html`; order history: `/orders.html`
 - Admin dashboard: `/admin.html`
 - REST API: `/rest/...`
 
@@ -61,7 +62,8 @@ tables if they are missing:
   last 4 digits and expiry. Full card numbers are never stored. Passwords are PBKDF2 hashes (`util.PasswordUtil`).
 - `orders`, `order_items`: one row per order and per product in it. Product name and price are copied
   onto the item so history stays correct after a product is edited.
-- `inventory_log`: every stock change made from the admin pages.
+- `inventory_log`: stock changes made by admin operations and successful customer checkout.
+- `orders.payment_reference`: optional simulated payment reference; automatically added for older team-schema databases.
 
 ## Admin API
 
@@ -107,3 +109,7 @@ ADMIN_PASSWORD=<something strong> PORT=80 docker compose up -d --build
 Then open port 80 in the instance's firewall / security group. For managed platforms (Render, Railway,
 Fly.io, Cloud Run) point them at `MarketNest/Dockerfile`, expose port 8080, set `ADMIN_PASSWORD`, and
 mount a persistent disk at `/data`. Without a persistent disk the SQLite file resets on every redeploy.
+
+## Customer integration
+
+See [INTEGRATION.md](INTEGRATION.md) for the merged customer API, database compatibility notes, and local verification checklist.

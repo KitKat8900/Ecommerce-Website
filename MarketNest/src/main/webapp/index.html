@@ -25,10 +25,10 @@
       </form>
 
       <nav class="header-links" aria-label="Account">
-        <a href="#"><small>Hello, sign in</small><strong>Account</strong></a>
-        <a href="#"><small>Returns &amp;</small><strong>Orders</strong></a>
+        <a href="login.html" id="account-link"><small id="account-greeting">Hello, sign in</small><strong>Account</strong></a>
+        <a href="orders.html"><small>Your</small><strong>Orders</strong></a>
         <a href="admin.html"><small>Store</small><strong>Admin</strong></a>
-        <a href="#" class="cart"><span class="cart-count">0</span><strong>Cart</strong></a>
+        <a href="cart.html" class="cart"><span class="cart-count">0</span><strong>Cart</strong></a>
       </nav>
     </div>
 
@@ -55,9 +55,9 @@
       </div>
       <aside class="hero-side">
         <div class="panel">
-          <h2>Sign in for the best experience</h2>
-          <a href="#" class="btn btn-block">Sign in</a>
-          <a href="#" class="link">Create an account</a>
+          <h2 id="account-panel-heading">Sign in for the best experience</h2>
+          <a href="login.html" id="account-panel-primary" class="btn btn-block">Sign in</a>
+          <a href="register.html" id="account-panel-secondary" class="link">Create an account</a>
         </div>
         <div class="panel panel-alt">
           <h2>New user bonus</h2>
@@ -87,11 +87,14 @@
         <option value="name_asc">Name: A to Z</option>
         <option value="name_desc">Name: Z to A</option>
       </select>
+      <p id="cart-status" role="status" aria-live="polite"></p>
       <div class="products" id="products"></div>
     </section>
 
   </main>
 
+  <script src="account-api.js"></script>
   <script src="app.js"></script>
+  <script src="account-home.js"></script>
 </body>
 </html>

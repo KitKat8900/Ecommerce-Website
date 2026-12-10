@@ -45,7 +45,7 @@ public class SchemaInitializer implements ServletContextListener {
             + "status TEXT NOT NULL DEFAULT 'PLACED',"
             + "total REAL NOT NULL,"
             + "shipping_address TEXT,"
-            + "billing_address TEXT)",
+            + "billing_address TEXT, payment_reference TEXT)",
 
         // name and price are copied so history survives product edits
         "CREATE TABLE IF NOT EXISTS order_items ("
@@ -82,6 +82,7 @@ public class SchemaInitializer implements ServletContextListener {
                         st.execute(sql);
                     }
                 }
+                ensurePaymentReference(conn);
                 seedAdmin(conn);
                 if (!"false".equalsIgnoreCase(env("SEED_DEMO_DATA"))) {
                     seedDemoData(conn);
@@ -89,6 +90,16 @@ public class SchemaInitializer implements ServletContextListener {
             }
         } catch (SQLException | IOException e) {
             throw new IllegalStateException("database setup failed", e);
+        }
+    }
+
+    private static void ensurePaymentReference(Connection conn) throws SQLException {
+        boolean present = false;
+        try (Statement st = conn.createStatement(); ResultSet rs = st.executeQuery("PRAGMA table_info(orders)")) {
+            while (rs.next()) if ("payment_reference".equals(rs.getString("name"))) present = true;
+        }
+        if (!present) try (Statement st = conn.createStatement()) {
+            st.execute("ALTER TABLE orders ADD COLUMN payment_reference TEXT");
         }
     }
 
