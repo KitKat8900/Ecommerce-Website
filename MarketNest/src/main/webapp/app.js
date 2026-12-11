@@ -1,7 +1,7 @@
-/* Catalogue from Member 1, integrated with the server-side cart. ES5 syntax. */
 (function () {
     var api = window.MarketNestAccount.request;
     var products = [], browse = { field: null, value: null }, adding = false;
+    var added = {};   // ADDED: productIds currently in the cart, used to colour the buttons
     var box = document.getElementById('products');
     var title = document.getElementById('products-title');
     var count = document.querySelector('.cart-count');
@@ -32,7 +32,9 @@
             var h = node('h3'); var link = node('a', p.name); link.href = '#'; h.appendChild(link); article.appendChild(h);
             var price = node('div', undefined, 'price'); price.appendChild(node('strong', '$' + Number(p.price).toFixed(2))); article.appendChild(price);
             article.appendChild(node('small', p.quantity <= 0 ? 'Out of stock' : (p.quantity <= 5 ? 'Almost gone: ' : 'In stock: ') + p.quantity, 'stock'));
-            var button = node('button', 'Add to cart', 'add'); button.type = 'button'; button.setAttribute('data-id', p.productId); button.disabled = p.quantity <= 0;
+            var isAdded = !!added[p.productId];
+            var button = node('button', isAdded ? 'Added ✓' : 'Add to cart', isAdded ? 'add added' : 'add');
+            button.type = 'button'; button.setAttribute('data-id', p.productId); button.disabled = p.quantity <= 0;
             article.appendChild(button); box.appendChild(article);
         });
     }
@@ -63,10 +65,19 @@
             values.sort(function (a,b) { return a.localeCompare(b); });
             values.forEach(function (v) { addLink(v, field, v); });
         } else {
-            ['All','Electronics','Fashion','Sports'].forEach(function (v) { addLink(v, 'category', v); });
+            ['All','Electronics','Fashion','Sports','Books'].forEach(function (v) { addLink(v, 'category', v); });
         }
     }
-    function setCount(cart) { count.textContent = cart.itemCount; }
+
+    function syncAdded(cart) {
+        if (!cart || !Array.isArray(cart.items)) return;
+        var next = {};
+        cart.items.forEach(function (i) { if (i && i.productId !== undefined) next[i.productId] = true; });
+        var changed = Object.keys(next).sort().join() !== Object.keys(added).sort().join();
+        added = next;
+        if (changed && products.length) filter();
+    }
+    function setCount(cart) { count.textContent = cart.itemCount; syncAdded(cart); }   // ADDED: syncAdded
     function refreshCart() { api('cart').then(setCount).catch(function (e) { status.textContent = e.message; }); }
     mode.addEventListener('change', function () { browse = {field:null,value:null}; category.value='All'; buildBar(); filter(); });
     document.getElementById('search-form').addEventListener('submit', function (e) { e.preventDefault(); filter(); });
@@ -83,6 +94,9 @@
         if (!add || adding || add.disabled) return;
         adding = true; add.disabled = true;
         api('cart/items','POST',{productId:Number(add.getAttribute('data-id')),quantity:1}).then(function (cart) {
+            // ADDED: turn this button green
+            added[add.getAttribute('data-id')] = true;
+            add.classList.add('added'); add.textContent = 'Added';
             setCount(cart); status.textContent = 'Added to cart.'; adding=false; add.disabled=false;
         }).catch(function (err) { status.textContent=err.message; window.alert(err.message); adding=false; add.disabled=false; });
     });

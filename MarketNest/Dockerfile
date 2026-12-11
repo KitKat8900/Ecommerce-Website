@@ -10,6 +10,7 @@ RUN mvn -q package -DskipTests
 FROM tomcat:9.0-jdk17
 RUN rm -rf /usr/local/tomcat/webapps/*
 COPY --from=build /app/target/*.war /usr/local/tomcat/webapps/ROOT.war
+ENV MARKETNEST_DB_PATH=/data/marketnest.db
 
 # database lives on a volume so data survives rebuilds, seeded from the war on first start
 ENV MARKETNEST_DB=/data/marketnest.db

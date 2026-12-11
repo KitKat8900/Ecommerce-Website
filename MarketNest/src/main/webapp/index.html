@@ -19,6 +19,7 @@
           <option>Electronics</option>
           <option>Fashion</option>
           <option>Sports</option>
+          <option>Books</option>
         </select>
         <input id="search-input" type="search" placeholder="Search for products, brands and more" aria-label="Search">
         <button type="submit">Search</button>
@@ -46,35 +47,26 @@
 
   <main class="container">
 
-    <!-- HERO -->
+    <!-- HERO: shop by category + sign in -->
     <section class="hero">
-      <div class="hero-banner">
-        <h1>Season sale: up to 60% off</h1>
-        <p>Free shipping on orders over $35.</p>
-        <a href="#" class="btn">Shop the sale</a>
-      </div>
+      <section class="section">
+        <h2 class="section-title">Shop by category</h2>
+        <div class="tiles">
+          <a href="#" class="tile" data-category="All"><span>🏠</span>Home</a>
+          <a href="#" class="tile" data-category="Electronics"><span>📱</span>Electronics</a>
+          <a href="#" class="tile" data-category="Fashion"><span>👗</span>Fashion</a>
+          <a href="#" class="tile" data-category="Sports"><span>⚽</span>Sports</a>
+          <a href="#" class="tile" data-category="Books"><span>📚</span>Books</a>
+        </div>
+      </section>
+
       <aside class="hero-side">
         <div class="panel">
-          <h2 id="account-panel-heading">Sign in for the best experience</h2>
-          <a href="login.html" id="account-panel-primary" class="btn btn-block">Sign in</a>
-          <a href="register.html" id="account-panel-secondary" class="link">Create an account</a>
-        </div>
-        <div class="panel panel-alt">
-          <h2>New user bonus</h2>
-          <p>$10 off your first order.</p>
+          <h2>Sign in for the best experience</h2>
+          <a href="login.html" class="btn btn-block">Sign in</a>
+          <a href="register.html" class="link">Create an account</a>
         </div>
       </aside>
-    </section>
-
-    <!-- CATEGORY TILES -->
-    <section class="section">
-      <h2 class="section-title">Shop by category</h2>
-      <div class="tiles">
-        <a href="#" class="tile" data-category="All"><span>🏠</span>Home</a>
-        <a href="#" class="tile" data-category="Electronics"><span>📱</span>Electronics</a>
-        <a href="#" class="tile" data-category="Fashion"><span>👗</span>Fashion</a>
-        <a href="#" class="tile" data-category="Sports"><span>⚽</span>Sports</a>
-      </div>
     </section>
 
     <!-- PRODUCTS -->
