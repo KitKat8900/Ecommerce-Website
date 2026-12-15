@@ -4,7 +4,7 @@ MarketNest is an online store built with Java (servlets and a REST API, packaged
 
 ## 1. Source code and SQL scripts
 
-- **Source code:** submitted on eClass. Download the code package from eClass and unzip it. The folder that contains `Dockerfile` and `docker-compose.yml` is the project folder used below.
+- **Source code:** submitted on eClass. Download the code package from eClass and unzip it.
 - **SQL / database:**
   - The tables (`users`, `orders`, `order_items`, `inventory_log`) are created automatically on startup by `src/main/java/database/SchemaInitializer.java`.
   - The product catalogue ships in the template database `src/main/webapp/WEB-INF/marketnest.db`.
@@ -19,9 +19,7 @@ docker pull lucasjar/marketnest:latest
 
 ## 3. How to run the project
 
-Requirement: [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and **running**.
-
-### Option A: run the published image (no source code needed)
+Requirement: [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and **running**. The source code is not needed to run the project.
 
 Open a terminal (PowerShell, Command Prompt or bash) and run these commands in order:
 
@@ -45,25 +43,14 @@ What the options do:
 Useful commands:
 
 ```
-docker logs marketnest          # view the log (look for "Connecting to database: /data/marketnest.db")
-docker stop marketnest          # stop (data is kept)
-docker start marketnest         # start again
-docker rm -f marketnest         # remove the container (data is still kept in the volume)
+docker logs marketnest            # view the log (look for "Connecting to database: /data/marketnest.db")
+docker stop marketnest            # stop (data is kept)
+docker start marketnest           # start again
+docker rm -f marketnest           # remove the container (data is still kept in the volume)
 docker volume rm marketnest-data  # delete all saved data (reset the store)
 ```
 
-### Option B: build from the source code with Docker Compose
-
-1. Open a terminal and use `cd` to go to the project folder (the one that contains `docker-compose.yml`).
-2. Run:
-
-```
-docker compose up --build
-```
-
-3. When the log shows the server has started, open <http://localhost:8080>.
-
-To stop, press `Ctrl+C` (or run `docker compose down`). Data is kept. `docker compose down -v` also deletes the data volume and resets the store.
+To start completely fresh, run `docker rm -f marketnest`, then `docker volume rm marketnest-data`, then the `docker run` command again.
 
 ## 4. Logins
 
@@ -79,7 +66,7 @@ To stop, press `Ctrl+C` (or run `docker compose down`). Data is kept. `docker co
 
 | Location | Purpose |
 | --- | --- |
-| `src/main/webapp/WEB-INF/marketnest.db` | **Template only.** Contains the product catalogue. Editing it does not change a running container. |
+| `src/main/webapp/WEB-INF/marketnest.db` | **Template only.** Contains the product catalogue and is built into the image. Editing it does not change a running container. |
 | `/data/marketnest.db` (Docker volume) | **The live database.** Used by the running app and kept between restarts. |
 
 On startup, `SchemaInitializer`:
@@ -89,21 +76,22 @@ On startup, `SchemaInitializer`:
 3. Creates the admin account if none exists.
 4. Adds a few demo customers and orders if `SEED_DEMO_DATA` is not `false` and there are no customers or orders yet.
 
-Because the live database is created only once, changes to the template will not appear in an existing volume. To start fresh, remove the volume (see the commands above).
+Because the live database is created only once, changes to the template will not appear in an existing volume. To start fresh, remove the volume (see section 3).
 
 ## 6. Configuration (optional environment variables)
 
+Pass these to `docker run` with `-e NAME=value`.
+
 | Variable | Default | Description |
 | --- | --- | --- |
-| `MARKETNEST_DB_PATH` | `/data/marketnest.db` | Location of the SQLite file inside the container. |
-| `PORT` | `8080` | Host port (Docker Compose only). |
+| `MARKETNEST_DB_PATH` | none (required for saved data) | Location of the SQLite file inside the container. Use `/data/marketnest.db`. |
 | `ADMIN_EMAIL` | `admin@marketnest.com` | Admin email, used when the admin account is first created. |
 | `ADMIN_PASSWORD` | `admin123` | Admin password, used when the admin account is first created. |
 | `SEED_DEMO_DATA` | `true` | Set to `false` to skip demo customers and orders. |
 
-`ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SEED_DEMO_DATA` only apply to a new database. For `docker run`, pass them with `-e NAME=value`.
+`ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SEED_DEMO_DATA` only apply to a new database.
 
-## 7. Viewing and backing up the live database
+## 7. Viewing the live database
 
 Copy it out of the running container, then open the copy in [DB Browser for SQLite](https://sqlitebrowser.org/):
 
@@ -111,12 +99,12 @@ Copy it out of the running container, then open the copy in [DB Browser for SQLi
 docker cp marketnest:/data/marketnest.db ./check.db
 ```
 
-(With Docker Compose, use `docker compose cp marketnest:/data/marketnest.db ./check.db`.) The copy is for inspection only; changes to it are not sent back to the app.
+The copy is for inspection only; changes to it are not sent back to the app.
 
 ## 8. Troubleshooting
 
 - **`Cannot connect to the Docker daemon` or similar:** start Docker Desktop and wait until it says it is running.
 - **`port is already allocated`:** another program uses port 8080. Use `-p 8081:8080` and open `http://localhost:8081`.
-- **`container name "/marketnest" is already in use`:** run `docker rm -f marketnest` and try again.
+- **`The container name "/marketnest" is already in use`:** a container with that name already exists. Run `docker rm -f marketnest`, then run the `docker run` command again. Your data is kept in the volume.
 - **Page does not load right away:** wait a few more seconds and check `docker logs marketnest`.
 - **Customers disappear after a restart:** make sure the container was started with the `-v marketnest-data:/data` and `-e MARKETNEST_DB_PATH=/data/marketnest.db` options, and that the log shows `Connecting to database: /data/marketnest.db`.
