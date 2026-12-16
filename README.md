@@ -4,10 +4,11 @@ MarketNest is an online store built with Java (servlets and a REST API, packaged
 
 ## 1. Source code and SQL scripts
 
-- **Source code:** submitted on eClass. Download marketnest.zip, the other one is for testing.
+- **Source code:** submitted on eClass. Download marketnest.zip.
 - **SQL / database:**
-  - The tables (`users`, `orders`, `order_items`, `inventory_log`) are created automatically on startup by `src/main/java/database/SchemaInitializer.java`.
-  - The product catalogue ships in the template database `src/main/webapp/WEB-INF/marketnest.db`.
+  - All application data is stored in a SQLite database: products, users (customers and admin), orders, order items and the inventory log.
+  - The database ships with the project as `src/main/webapp/WEB-INF/marketnest.db`. No separate database server is needed.
+  - On startup, 
 
 ## 2. Docker image (Docker Hub)
 
