@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your orders | MarketNest</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="account.css">
+    <link rel="stylesheet" href="orders.css">
+</head>
+<body>
+<header class="site-header"><div class="header-row container">
+    <a class="logo" href="index.html">Market<span>Nest</span></a>
+    <nav class="header-links" aria-label="Account"><a href="profile.html">Account</a><a href="cart.html">Cart</a></nav>
+</div></header>
+<main class="orders-layout">
+    <h1>Your orders</h1>
+    <p class="orders-intro">View your purchase history and order details.</p>
+    <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
+    <section id="orders-list" aria-label="Purchase history" aria-busy="true"></section>
+    <p class="account-note"><a href="index.html" class="btn">Continue shopping</a></p>
+</main>
+<script src="account-api.js" defer></script>
+<script src="orders.js" defer></script>
+</body>
+</html>

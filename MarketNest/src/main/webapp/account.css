@@ -1,0 +1,16 @@
+/* Account pages: shares the existing MarketNest theme. */
+.account-layout { width: min(100% - 32px, 480px); margin: 40px auto; }
+.account-card { background: var(--card, #fff); border: 1px solid var(--line, #dcdfe4); border-radius: var(--radius, 6px); padding: 28px; }
+.account-card h1 { font-size: 1.65rem; margin-bottom: 12px; }
+.account-form { display: grid; gap: 8px; }
+.account-card [hidden] { display: none !important; }
+.account-form label { font-weight: 600; margin-top: 8px; display: block; }
+.account-form input { width: 100%; padding: 11px; border: 1px solid #9ca3af; border-radius: 6px; font: inherit; }
+.account-form button, .account-secondary { border: 0; font: inherit; font-weight: 600; cursor: pointer; margin-top: 12px; }
+.account-form button:disabled, .account-secondary:disabled { opacity: .6; cursor: wait; }
+.account-secondary { width: 100%; background: #eef1f6; color: #1b2430; padding: 10px; border-radius: 6px; }
+.account-note { margin-top: 16px; font-size: .95rem; }
+.account-status:not(:empty) { padding: 10px; margin: 10px 0; border-radius: 6px; background: #e8f2ff; color: #16457a; overflow-wrap: anywhere; }
+.account-status[data-error="true"] { background: #fde9e9; color: #991b1b; }
+.account-form small { color: var(--muted, #5d6877); display: block; }
+@media(max-width: 480px) { .account-card { padding: 20px; } }

@@ -1,0 +1,17 @@
+services:
+  marketnest:
+    build: .
+    image: lucasjar/marketnest:latest
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      MARKETNEST_DB_PATH: /data/marketnest.db
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@marketnest.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - marketnest-data:/data
+    restart: unless-stopped
+
+volumes:
+  marketnest-data:
