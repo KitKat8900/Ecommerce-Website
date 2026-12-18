@@ -52,6 +52,41 @@ docker volume rm marketnest-data  # delete all saved data (reset the store)
 
 To start completely fresh, run `docker rm -f marketnest`, then `docker volume rm marketnest-data`, then the `docker run` command again.
 
+## 2. How to run the project locally without the image
+  
+1. Open a terminal (PowerShell, Command Prompt or bash).
+2. Go to the project folder, the one that contains `docker-compose.yml` and `Dockerfile`:
+ 
+   ```
+   cd path\to\MarketNest
+   ```
+ 
+3. Build and start the application:
+ 
+   ```
+   docker compose up --build
+   ```
+ 
+   The first build takes a few minutes (it downloads Maven and Tomcat and compiles the project).
+ 
+4. Wait until the log shows `Server startup in ... milliseconds`, then open <http://localhost:8080>.
+ 
+The log should also contain `Connecting to database: /data/marketnest.db`.
+ 
+To stop the application, press `Ctrl+C` in that terminal (or run `docker compose down` from the project folder). Customer and order data is kept. To start it again, run `docker compose up`.
+ 
+To run in the background instead, use `docker compose up --build -d`, and view the log with `docker compose logs marketnest`.
+ 
+### Reset the store to its initial state
+ 
+This deletes all saved customers, orders and inventory history:
+ 
+```
+docker compose down -v
+docker compose up --build
+```
+ 
+
 ## 4. Logins
 
 - **Admin:** `admin@marketnest.com` / `admin123`
